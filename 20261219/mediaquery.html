@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านค้าของเรา</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: #1f2937;
+            background: #f3f4f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        header {
+            padding: 1.5rem max(1.25rem, calc((100% - 1100px) / 2));
+            background: #1d4ed8;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .toolbar,
+        .panel,
+        .product-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: end;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 1rem;
+        }
+
+        .toolbar h2,
+        .panel h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 42px;
+            padding: 0.55rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .filter {
+            width: min(100%, 240px);
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-card {
+            display: flex;
+            min-height: 185px;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        .product-card h3 {
+            margin: 0 0 0.35rem;
+            font-size: 1.05rem;
+        }
+
+        .category {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            margin: auto 0 1rem;
+            padding-top: 1rem;
+            color: #1d4ed8;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        button {
+            min-height: 40px;
+            padding: 0.55rem 0.8rem;
+            border: 0;
+            border-radius: 7px;
+            background: #1d4ed8;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 2px;
+        }
+
+        .panel {
+            margin-bottom: 1rem;
+            padding: 1rem;
+        }
+
+        .panel h2 {
+            margin-bottom: 1rem;
+        }
+
+        .product-form {
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .cart-list {
+            display: grid;
+            gap: 0.85rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.92rem;
+        }
+
+        .cart-item-price {
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .remove-button {
+            min-height: 34px;
+            padding: 0.35rem 0.55rem;
+            background: #dc2626;
+        }
+
+        .remove-button:hover {
+            background: #b91c1c;
+        }
+
+        .empty,
+        .message {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .message {
+            min-height: 1.25rem;
+            margin: 0;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        #payment-dialog {
+            width: min(420px, calc(100% - 2rem));
+            padding: 1.5rem;
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 16px 48px rgb(15 23 42 / 25%);
+            text-align: center;
+        }
+
+        #payment-dialog::backdrop {
+            background: rgb(15 23 42 / 55%);
+        }
+
+        .payment-warning {
+            margin: 0.75rem 0;
+            padding: 0.7rem;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        #demo-qr {
+            display: block;
+            width: 210px;
+            max-width: 100%;
+            height: auto;
+            margin: 1rem auto;
+            border: 8px solid white;
+            box-shadow: 0 0 0 1px #e5e7eb;
+        }
+
+        .payment-amount {
+            margin: 0.75rem 0 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ร้านค้าของเรา</h1>
+    </header>
+
+    <main>
+        <div class="layout">
+            <section aria-labelledby="products-heading">
+                <div class="toolbar">
+                    <h2 id="products-heading">สินค้า</h2>
+                    <div class="filter">
+                        <label for="category-filter">กรองตามประเภทสินค้า</label>
+                        <select id="category-filter">
+                            <option value="">ทุกประเภท</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="products" id="products" aria-live="polite"></div>
+            </section>
+
+            <aside>
+                <section class="panel" aria-labelledby="add-product-heading">
+                    <h2 id="add-product-heading">เพิ่มสินค้า</h2>
+                    <form class="product-form" id="product-form">
+                        <div>
+                            <label for="product-name">ชื่อสินค้า</label>
+                            <input id="product-name" name="name" type="text" required maxlength="80">
+                        </div>
+                        <div>
+                            <label for="product-category">ประเภทสินค้า</label>
+                            <input id="product-category" name="category" type="text" required maxlength="50">
+                        </div>
+                        <div>
+                            <label for="product-price">ราคา (บาท)</label>
+                            <input id="product-price" name="price" type="number" min="0.01" step="0.01" required>
+                        </div>
+                        <button type="submit">เพิ่มสินค้า</button>
+                        <p class="message" id="form-message" role="status"></p>
+                    </form>
+                </section>
+
+                <section class="panel" aria-labelledby="cart-heading">
+                    <h2 id="cart-heading">ตะกร้าสินค้า</h2>
+                    <ul class="cart-list" id="cart-list"></ul>
+                    <p class="empty" id="cart-empty">ยังไม่มีสินค้าในตะกร้า</p>
+                    <div class="cart-total">
+                        <span>ยอดรวม</span>
+                        <span id="cart-total">฿0.00</span>
+                    </div>
+                    <button id="checkout-button" type="button" disabled>ดู QR ชำระเงิน (จำลอง)</button>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="payment-dialog" aria-labelledby="payment-heading">
+        <h2 id="payment-heading">ชำระเงิน (จำลอง)</h2>
+        <p class="payment-warning">(ของปลอม จำลองมาให้เห็นภาพ)</p>
+        <p>QR นี้เป็นภาพประกอบ ไม่มีข้อมูลรับเงินจริงและใช้ชำระเงินจริงไม่ได้</p>
+        <svg id="demo-qr" viewBox="0 0 250 250" role="img" aria-label="ภาพ QR จำลองที่ใช้ชำระเงินจริงไม่ได้"></svg>
+        <p>ยอดที่แสดง</p>
+        <p class="payment-amount" id="payment-amount"></p>
+        <form method="dialog">
+            <button type="submit">ปิด</button>
+        </form>
+    </dialog>
+
+    <script>
+        const products = [
+            { id: 1, name: "เสื้อยืด", category: "เสื้อผ้า", price: 250 },
+            { id: 2, name: "แก้วกาแฟ", category: "ของใช้", price: 120 },
+            { id: 3, name: "กระเป๋าผ้า", category: "เครื่องประดับ", price: 180 },
+            { id: 4, name: "เสื้อเชิ้ต", category: "เสื้อผ้า", price: 450 },
+            { id: 5, name: "กางเกงยีนส์", category: "เสื้อผ้า", price: 790 },
+            { id: 6, name: "หมวกแก๊ป", category: "เสื้อผ้า", price: 220 },
+            { id: 7, name: "ถุงเท้า", category: "เสื้อผ้า", price: 89 },
+            { id: 8, name: "เสื้อกันหนาว", category: "เสื้อผ้า", price: 990 },
+            { id: 9, name: "ขวดน้ำ", category: "ของใช้", price: 150 },
+            { id: 10, name: "ร่มพับ", category: "ของใช้", price: 290 },
+            { id: 11, name: "สมุดโน้ต", category: "ของใช้", price: 75 },
+            { id: 12, name: "โคมไฟตั้งโต๊ะ", category: "ของใช้", price: 550 },
+            { id: 13, name: "หมอนอิง", category: "ของใช้", price: 320 },
+            { id: 14, name: "นาฬิกาข้อมือ", category: "เครื่องประดับ", price: 1250 },
+            { id: 15, name: "แว่นกันแดด", category: "เครื่องประดับ", price: 690 },
+            { id: 16, name: "สร้อยคอ", category: "เครื่องประดับ", price: 490 },
+            { id: 17, name: "ต่างหู", category: "เครื่องประดับ", price: 250 },
+            { id: 18, name: "แหวน", category: "เครื่องประดับ", price: 350 }
+        ];
+        const cart = new Map();
+        const currency = new Intl.NumberFormat("th-TH", {
+            style: "currency",
+            currency: "THB"
+        });
+
+        const productList = document.getElementById("products");
+        const categoryFilter = document.getElementById("category-filter");
+        const cartList = document.getElementById("cart-list");
+        const cartEmpty = document.getElementById("cart-empty");
+        const cartTotal = document.getElementById("cart-total");
+        const checkoutButton = document.getElementById("checkout-button");
+        const paymentDialog = document.getElementById("payment-dialog");
+        const demoQr = document.getElementById("demo-qr");
+
+        function renderDemoQr() {
+            const namespace = "http://www.w3.org/2000/svg";
+            const background = document.createElementNS(namespace, "rect");
+            background.setAttribute("width", "250");
+            background.setAttribute("height", "250");
+            background.setAttribute("fill", "white");
+            demoQr.replaceChildren(background);
+
+            for (let row = 0; row < 25; row += 1) {
+                for (let column = 0; column < 25; column += 1) {
+                    if ((row * row + column * column + row * column * 3 + row * 7 + column * 11) % 17 < 8) {
+                        const module = document.createElementNS(namespace, "rect");
+                        module.setAttribute("x", String(column * 10));
+                        module.setAttribute("y", String(row * 10));
+                        module.setAttribute("width", "8");
+                        module.setAttribute("height", "8");
+                        module.setAttribute("fill", "#111827");
+                        demoQr.append(module);
+                    }
+                }
+            }
+
+            const demoLabel = document.createElementNS(namespace, "rect");
+            demoLabel.setAttribute("x", "78");
+            demoLabel.setAttribute("y", "105");
+            demoLabel.setAttribute("width", "94");
+            demoLabel.setAttribute("height", "40");
+            demoLabel.setAttribute("fill", "white");
+            demoLabel.setAttribute("stroke", "#dc2626");
+            demoLabel.setAttribute("stroke-width", "3");
+            const demoText = document.createElementNS(namespace, "text");
+            demoText.setAttribute("x", "125");
+            demoText.setAttribute("y", "131");
+            demoText.setAttribute("fill", "#b91c1c");
+            demoText.setAttribute("font-size", "18");
+            demoText.setAttribute("font-weight", "700");
+            demoText.setAttribute("text-anchor", "middle");
+            demoText.textContent = "DEMO";
+            demoQr.append(demoLabel, demoText);
+        }
+
+        function renderCategories() {
+            const selectedCategory = categoryFilter.value;
+            const categories = [...new Set(products.map(product => product.category))].sort();
+            categoryFilter.replaceChildren(new Option("ทุกประเภท", ""));
+            categories.forEach(category => {
+                categoryFilter.add(new Option(category, category));
+            });
+            categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "";
+        }
+
+        function renderProducts() {
+            const selectedCategory = categoryFilter.value;
+            const visibleProducts = products.filter(product =>
+                !selectedCategory || product.category === selectedCategory
+            );
+
+            productList.replaceChildren();
+            if (visibleProducts.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty";
+                empty.textContent = "ไม่พบสินค้าในประเภทนี้";
+                productList.append(empty);
+                return;
+            }
+
+            visibleProducts.forEach(product => {
+                const card = document.createElement("article");
+                card.className = "product-card";
+
+                const name = document.createElement("h3");
+                name.textContent = product.name;
+                const category = document.createElement("p");
+                category.className = "category";
+                category.textContent = product.category;
+                const price = document.createElement("p");
+                price.className = "price";
+                price.textContent = currency.format(product.price);
+                const addButton = document.createElement("button");
+                addButton.type = "button";
+                addButton.textContent = "Add to cart";
+                addButton.setAttribute("aria-label", `เพิ่ม ${product.name} ลงตะกร้า`);
+                addButton.addEventListener("click", () => addToCart(product.id));
+
+                card.append(name, category, price, addButton);
+                productList.append(card);
+            });
+        }
+
+        function addToCart(productId) {
+            cart.set(productId, (cart.get(productId) || 0) + 1);
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            cart.delete(productId);
+            renderCart();
+        }
+
+        function renderCart() {
+            cartList.replaceChildren();
+            let total = 0;
+
+            cart.forEach((quantity, productId) => {
+                const product = products.find(item => item.id === productId);
+                if (!product) {
+                    return;
+                }
+
+                const lineTotal = product.price * quantity;
+                total += lineTotal;
+                const item = document.createElement("li");
+                item.className = "cart-item";
+                const description = document.createElement("span");
+                description.textContent = `${product.name} × ${quantity}`;
+                const price = document.createElement("span");
+                price.className = "cart-item-price";
+                price.textContent = currency.format(lineTotal);
+                const actions = document.createElement("div");
+                actions.className = "cart-item-actions";
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.className = "remove-button";
+                removeButton.textContent = "ลบ";
+                removeButton.setAttribute("aria-label", `ลบ ${product.name} ออกจากตะกร้า`);
+                removeButton.addEventListener("click", () => removeFromCart(productId));
+                actions.append(price, removeButton);
+                item.append(description, actions);
+                cartList.append(item);
+            });
+
+            cartEmpty.hidden = cart.size > 0;
+            cartTotal.textContent = currency.format(total);
+            checkoutButton.disabled = cart.size === 0;
+        }
+
+        checkoutButton.addEventListener("click", () => {
+            document.getElementById("payment-amount").textContent = cartTotal.textContent;
+            renderDemoQr();
+            paymentDialog.showModal();
+        });
+
+        categoryFilter.addEventListener("change", renderProducts);
+        document.getElementById("product-form").addEventListener("submit", event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            const name = formData.get("name").trim();
+            const category = formData.get("category").trim();
+            const price = Number(formData.get("price"));
+            const message = document.getElementById("form-message");
+
+            if (!name || !category || !Number.isFinite(price) || price <= 0) {
+                message.textContent = "กรุณากรอกข้อมูลสินค้าและราคาที่ถูกต้อง";
+                return;
+            }
+
+            products.push({
+                id: Math.max(0, ...products.map(product => product.id)) + 1,
+                name,
+                category,
+                price
+            });
+            form.reset();
+            message.textContent = "เพิ่มสินค้าเรียบร้อยแล้ว";
+            renderCategories();
+            renderProducts();
+        });
+
+        renderCategories();
+        renderProducts();
+        renderCart();
+    </script>
+</body>
+</html>
