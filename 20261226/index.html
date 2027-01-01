@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เครื่องคิดเลข</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+    }
+
+    .calculator {
+      width: min(100%, 680px);
+      margin: 0 auto;
+    }
+
+    .panel {
+      padding: 28px;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgb(31 48 76 / 8%);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      margin: 8px 0 24px;
+      color: #64748b;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: #475569;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 46px;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #172033;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #5269e8;
+      outline: 3px solid rgb(82 105 232 / 16%);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      border: 0;
+      background: #5269e8;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:hover {
+      background: #4055ca;
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 12px 0 0;
+      color: #c2413b;
+      font-size: 0.9rem;
+    }
+
+    .history {
+      margin-top: 28px;
+    }
+
+    .history-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .count {
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-item,
+    .empty-state {
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-result {
+      color: #4055ca;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 24px 14px;
+      }
+
+      .panel {
+        padding: 22px 18px;
+      }
+
+      .inputs {
+        grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <script>
+    function HistoryList(items) {
+      const listItems = items.map(({ first, operator, second, result }) => `
+        <li class="history-item">
+          <span>${first} ${operator} ${second}</span>
+          <span class="history-result">= ${result}</span>
+        </li>
+      `).join("");
+
+      return `
+        <section class="history" aria-labelledby="history-title">
+          <div class="history-heading">
+            <h2 id="history-title">ประวัติการคำนวณ</h2>
+            <span class="count">${items.length} รายการ</span>
+          </div>
+          ${items.length
+            ? `<ul class="history-list">${listItems}</ul>`
+            : '<p class="empty-state">ยังไม่มีรายการคำนวณ</p>'}
+        </section>
+      `;
+    }
+
+    function App() {
+      const history = [];
+
+      document.querySelector("#app").innerHTML = `
+        <div class="calculator">
+          <section class="panel" aria-labelledby="calculator-title">
+            <h1 id="calculator-title">เครื่องคิดเลข</h1>
+            <p class="subtitle">กรอกตัวเลขและเลือกเครื่องหมายที่ต้องการคำนวณ</p>
+            <form id="calculator-form" novalidate>
+              <div class="inputs">
+                <label>
+                  ตัวแปรที่ 1
+                  <input id="first" name="first" type="number" step="any" placeholder="เช่น 1" required>
+                </label>
+                <label>
+                  Operator
+                  <select id="operator" name="operator" aria-label="เครื่องหมายคำนวณ">
+                    <option value="+">+</option>
+                    <option value="-">-</option>
+                    <option value="*">*</option>
+                    <option value="/">/</option>
+                  </select>
+                </label>
+                <label>
+                  ตัวแปรที่ 2
+                  <input id="second" name="second" type="number" step="any" placeholder="เช่น 1" required>
+                </label>
+              </div>
+              <button type="submit">คำนวณ</button>
+              <p id="message" class="message" role="alert" aria-live="polite"></p>
+            </form>
+            <div id="history"></div>
+          </section>
+        </div>
+      `;
+
+      const form = document.querySelector("#calculator-form");
+      const message = document.querySelector("#message");
+      const historyElement = document.querySelector("#history");
+
+      function renderHistory() {
+        historyElement.innerHTML = HistoryList(history);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const firstInput = document.querySelector("#first");
+        const secondInput = document.querySelector("#second");
+        const first = firstInput.valueAsNumber;
+        const second = secondInput.valueAsNumber;
+        const operator = document.querySelector("#operator").value;
+
+        if (firstInput.value.trim() === "" || secondInput.value.trim() === ""
+          || !Number.isFinite(first) || !Number.isFinite(second)) {
+          message.textContent = "กรุณากรอกตัวเลขให้ครบทั้งสองช่อง";
+          return;
+        }
+
+        if (operator === "/" && second === 0) {
+          message.textContent = "ไม่สามารถหารด้วยศูนย์ได้";
+          return;
+        }
+
+        const operations = {
+          "+": () => first + second,
+          "-": () => first - second,
+          "*": () => first * second,
+          "/": () => first / second
+        };
+        const result = operations[operator]();
+
+        if (!Number.isFinite(result)) {
+          message.textContent = "ผลลัพธ์อยู่นอกช่วงตัวเลขที่รองรับ";
+          return;
+        }
+
+        history.unshift({ first, operator, second, result });
+        message.textContent = "";
+        renderHistory();
+      });
+
+      renderHistory();
+    }
+
+    App();
+  </script>
+</body>
+</html>
